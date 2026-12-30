@@ -1,0 +1,20 @@
+name: Verify GSC tag live
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the live homepage for the google-site-verification meta
+        run: |
+          sleep 75
+          H=$(curl -s --max-time 30 "https://washroomsnearme.pages.dev/?cb=$(date +%s)")
+          echo "bytes: ${#H}"
+          echo "tag count: $(printf '%s' "$H" | grep -c 'google-site-verification')"
+          printf '%s' "$H" | grep -o 'google-site-verification[^>]*' | head -2
+          printf '%s' "$H" | grep -q 'google-site-verification' || { echo "::error::verification tag missing in live HTML"; exit 1; }
+          echo "OK: verification tag present in the live HTML"
